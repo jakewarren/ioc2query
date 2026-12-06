@@ -126,6 +126,25 @@ func TestExtractor_Extract(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "extract domain with newer TLD from pasted query",
+			input: `in("SHA256HashData", values=[
+"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" ]); in("DomainName",
+values=[" www.example.online"]); in("RemoteAddress IP4", values=["192.0.2.1",
+"198.51.100.1"]) } | table([cid, aid, #event_simpleName, ComputerName])`,
+			want: &IOCSet{
+				SHA256Hashes:  []string{"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+				Domains:       []string{"www.example.online"},
+				IPv4Addresses: []string{"192.0.2.1", "198.51.100.1"},
+			},
+		},
+		{
+			name:  "extract domains with newer TLDs",
+			input: "evil.site evil.shop evil[.]store evil.icu evil.live evil.cloud evil.vip",
+			want: &IOCSet{
+				Domains: []string{"evil.site", "evil.shop", "evil.store", "evil.icu", "evil.live", "evil.cloud", "evil.vip"},
+			},
+		},
+		{
 			name: "ignore invalid domains",
 			input: `
 			Invalid domain: example.c
